@@ -72,9 +72,9 @@ We evaluate each system using three key metrics. The normal force on the vehicle
 Using these results, we compare the benefits and drawbacks of each system and relate them to established results in the literature. This allows us to connect the analytical behavior of each suspension model to its real-world performance, and in turn, to interpret current trends in suspension design and usage.
 
 
-%------------------------------------------------------------------
+
 \chapter{System Geometry \& Kinematic Framework}
-%------------------------------------------------------------------
+
 
 All three suspension systems use the same two-dimensional kinematic setup, which we define here once and then use throughout the rest of the analysis. We work with a quarter-car model, where a single wheel assembly is considered in isolation: the vehicle body is modeled as a lumped sprung mass, and the wheel–tire assembly is treated as an unsprung mass beneath it.
 
@@ -293,7 +293,7 @@ across the three cases:
     \label{eq:decay_time}
 \end{equation}
 
-The damping ratio $\zeta$ is the dimensionless grouping obtained when the linear suspension law~\eqref{eq:sdof} is reduced to the standard oscillator~\eqref{eq:mac_standard}: it compares the effective dashpot rate $c_{\mathrm{eff}}$ with the critical value $2\sqrt{m_c k_{\mathrm{eff}}}=2m_c\omega_0$ at which oscillatory motion disappears (see~\eqref{eq:mac_zeta_def}). Formulas~\eqref{eq:decay_time} therefore inherit their piecewise structure directly from the homogeneous dynamics paired with~\eqref{eq:mac_standard}: as $\zeta$ moves across unity the characteristic polynomial attached to~\eqref{eq:mac_eig} undergoes a qualitative change (complex conjugate roots, a repeated real root, or two distinct real roots), so alternative algebraic decay rates must be used when estimating how quickly $|x_c(t)|$ lingers above $5\%$ of its initial excursion.
+Here $\zeta$ is the \textbf{damping ratio}: it compares how much damping the corner has with the \textbf{critical} amount that would stop the sprung mass from ringing after a disturbance. Its formal definition is given when~\eqref{eq:sdof} is rewritten as~\eqref{eq:mac_standard} (see~\eqref{eq:mac_zeta_def}). The piecewise formula~\eqref{eq:decay_time} is not an extra modelling choice; it is just the familiar split into under-, critical, and over-damped settling, each with its own decay envelope. The underlying eigenvalues are assembled in~\eqref{eq:mac_eig}.
 
 \newpage
 
@@ -336,13 +336,6 @@ width $T_p = 0.3$ s:
         0 & t > T_p
     \end{cases}
 \end{equation}
-
-\vspace{1em}
-
-The baseline parameters are partially based on the quarter-car
-values reported in \parencite{mahala2009}. Assembly lengths $\ell$ and $h$
-are not listed there and are taken here as representative generic MacPherson
-geometry for the kinematic reduction $\sin\varphi=h/\ell$. Numerical values appear in Table~\ref{tab:params}.
 
 \vspace{1em}
 
@@ -999,7 +992,9 @@ Comparatively, variable pressure mode actively compensates by adjusting $P_0$,  
 
 The magnetic suspension replaces the conventional hydraulic damper with one
 containing a magnetically controlled fluid, whilst retaining a mechanical spring
-for the restoring force. Compared with a passive coil-and-dashpot assembly whose dissipative coefficient is fixed after manufacture, the MR layout lets effective damping track coil current because the ferrous suspension responds to the imposed magnetising field. Increasing $I$ strengthens $\mathbf{H}$ through Ampère's law ($\oint \mathbf{H}\!\cdot d\mathbf{l}$ scales with the enforced winding current), which redraws the flux-density $\mathbf{B}$ throughout the piston gap while Gauss's law for magnetism still enforces $\nabla\!\cdot\!\mathbf{B}=0$ everywhere; the geometry analysed below follows the piston-gap arrangement discussed by \parencite{shinde2025magnetic}.
+for the restoring force. In a passive coil-and-dampener layout the damping is essentially fixed once the hardware is chosen; here, the coil current sets how strongly the fluid resists piston motion, because the imposed field aligns ferromagnetic particles and stiffens the flow path through the gap. Ampère's law links that field to the current in the winding, and the resulting pattern of $\mathbf{B}$ in the gap still satisfies $\nabla\cdot\mathbf{B}=0$. The piston-gap arrangement analysed below follows \parencite{shinde2025magnetic}.
+
+\input{mr_suspension}
 
 \section{MR Fluid and Damping Law}
 

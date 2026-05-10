@@ -1,0 +1,35 @@
+\begin{figure}[!ht]
+\centering
+\resizebox{1\textwidth}{!}{%
+\begin{circuitikz}
+\tikzstyle{every node}=[font=\fontsize{18.2pt}{23.7pt}\selectfont]
+\begin{scope}
+\clip (6.25,14.5) rectangle (13.75,5.75);
+\foreach \x in {-8.75,-8.15,...,8.75} {
+  \draw[rotate around={45:(10,10.125)}] ([xshift=\x cm]10,1.375) -- ([xshift=\x cm]10,18.875);
+}
+\end{scope}
+\draw [ fill={rgb,255:red,244; green,196; blue,255}, fill opacity=1] (6.25,14.5) rectangle (13.75,5.75);
+\draw [ line width=2pt](6.25,14.5) to[short] (6.25,5.625);
+\draw [ line width=2pt](13.75,14.5) to[short] (13.75,5.625);
+\draw [ fill={rgb,255:red,195; green,195; blue,195}, fill opacity=1, line width=2pt ] (6.25,11.875) rectangle (7.5,8.125);
+\draw [ fill={rgb,255:red,195; green,195; blue,195}, fill opacity=1, line width=2pt ] (12.5,11.875) rectangle (13.75,8.125);
+\draw [ fill={rgb,255:red,195; green,195; blue,195}, fill opacity=1, line width=2pt ] (8.75,11.875) rectangle (11.25,8.125);
+\draw [line width=1.3pt, -{Stealth[scale=2.3]}, ] (6.5,11.125) -- (9.125,11.125);
+\draw [line width=1.3pt, -{Stealth[scale=1.5]}, ] (9.25,11.125) -- (9.25,8.875);
+\draw [line width=1.3pt, -{Stealth[scale=2.3]}, ] (9.125,8.875) -- (6.5,8.875);
+\draw [line width=1.3pt, -{Stealth[scale=1.5]}, ] (6.5,8.875) -- (6.5,11.125);
+\draw [line width=1.3pt, -{Stealth[scale=1.5]}, ] (10.75,11.125) -- (10.75,8.875);
+\draw [line width=1.3pt, -{Stealth[scale=2.3]}, ] (13.375,11.125) -- (10.75,11.125);
+\draw [line width=1.3pt, -{Stealth[scale=1.5]}, ] (13.5,8.875) -- (13.5,11.125);
+\draw [line width=1.3pt, -{Stealth[scale=2.3]}, ] (10.75,8.875) -- (13.375,8.875);
+\node [font=\fontsize{18.2pt}{23.7pt}\selectfont, rotate around={90:(0,0)}, fill={rgb,255:red,255; green,255; blue,255}, fill opacity=1, text opacity=1, inner xsep=0.080cm, inner ysep=0.085cm, rounded corners=0.020cm] at (5.625,10.125) {Magnet};
+\draw [ fill={rgb,255:red,243; green,255; blue,191}, fill opacity=1] (9.125,10.875) rectangle (10.875,9.375);
+\node[anchor=center, align=center, fill={rgb,255:red,255; green,255; blue,255}, fill opacity=1, text opacity=1, inner xsep=0.080cm, inner ysep=0.085cm, rounded corners=0.020cm] at (10,10.125) {\fontsize{18.2pt}{23.7pt}\selectfont Coil};
+\draw [ line width=0.8pt](13,13.125) to[short, -o] (16.875,13.125) ;
+\node [font=\fontsize{18.2pt}{23.7pt}\selectfont, inner xsep=0.080cm, inner ysep=0.085cm, rounded corners=0.020cm] at (15.625,13.625) {$M.R. Fluid$};
+\end{circuitikz}
+}%
+\caption{Cross-sectional diagram based on \cite{shinde2025magnetic}.}
+\label{fig:mrdiagram}
+\end{figure}
