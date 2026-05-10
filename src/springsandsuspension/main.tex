@@ -1,0 +1,1582 @@
+\documentclass[12pt]{report}
+\usepackage{amsmath, amssymb}
+\usepackage{geometry}
+\usepackage{hyperref}
+\usepackage{graphicx}
+\graphicspath{{images/}{./images/}}
+\geometry{margin=1in}
+\usepackage{booktabs}
+\usepackage{algorithm}
+\usepackage{float}
+\usepackage{tikz}
+\usepackage{circuitikz}
+\usepackage{bm}
+\usepackage{marvosym}
+\usepackage{paralist}
+\usepackage[
+  style=apa,
+  backend=biber,
+  urldate=long,
+  sorting=nyt
+]{biblatex}
+\addbibresource{references.bib}
+
+\setlength\bibitemsep{2\itemsep}
+\setlength\bibhang{0.5in}
+
+
+\begin{document}
+
+\begin{titlepage}
+    \centering
+    \vspace*{2cm}
+
+    {\Large\textsc{Rutgers University}}\\[0.4cm]
+    {\large Math 01:640:252 --- Differential Equations}
+
+    \vspace{2cm}
+    \rule{\linewidth}{0.4pt}\\[0.4cm]
+    {\LARGE\bfseries On The Mechanics Of Car Suspension}\\[0.4cm]
+    \vspace{0.5em}
+    {\large\textit{A Comparative Analysis of Spring, Air, and Magnetic Damped Oscillator Car Suspension}}\\[0.4cm]
+    \rule{\linewidth}{0.4pt}
+
+    \vspace{1cm}
+
+    {\large Daksh Kaul}\\[0.2cm]
+
+    \vfill
+
+    {\normalsize \today}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+\chapter{Introduction}
+
+
+
+Modern car suspension systems come in many different forms, but they all aim to achieve the same fundamental goal: to suppress road input so the rider feels minimal disturbance, while still preserving responsiveness so the vehicle behaves accurately to driver input. These two objectives are inherently contradictory; improving comfort often reduces responsiveness, and improving responsiveness can increase felt vibration. Because of this, the primary ambition of a well-designed suspension geometry is not to maximize one, but to strike a balance between both.
+
+\vspace{1em}
+
+In this paper, we examine three major suspension mechanisms commonly used in vehicles: the MacPherson strut suspension, gas suspension systems (both fixed and variable pressure), and magnetic suspension systems. Each system is modeled within the framework of a driven harmonic oscillator, assuming a fixed car chassis where only the suspension mechanism is varied. For each case, we derive the governing equations and analyze the system’s response under different road conditions, including a step function (road bump), a sinusoidal input (off-road terrain), and a half-sinusoidal dip (pothole).
+
+\vspace{1em}
+
+We evaluate each system using three key metrics. The normal force on the vehicle mass/chassis provides an estimate of how much force is transmitted to the driver. Jerk is introduced formally later as the third time derivative of the sprung-mass displacement, equivalently the time derivative of chassis acceleration; it captures how abruptly acceleration (hence perceived tyre loads) changes under transient inputs and semi-active feedback. Finally, the transient decay time measures how quickly the system returns to its equilibrium state, giving insight into the dynamic response of the suspension.
+
+\vspace{1em}
+
+Using these results, we compare the benefits and drawbacks of each system and relate them to established results in the literature. This allows us to connect the analytical behavior of each suspension model to its real-world performance, and in turn, to interpret current trends in suspension design and usage.
+
+
+%------------------------------------------------------------------
+\chapter{System Geometry \& Kinematic Framework}
+%------------------------------------------------------------------
+
+All three suspension systems use the same two-dimensional kinematic setup, which we define here once and then use throughout the rest of the analysis. We work with a quarter-car model, where a single wheel assembly is considered in isolation: the vehicle body is modeled as a lumped sprung mass, and the wheel–tire assembly is treated as an unsprung mass beneath it.
+
+\section{Quarter-Car Model}
+
+The vehicle body
+carries a sprung mass $m_c$, representing the portion of the total
+vehicle mass supported by one wheel corner. The wheel and tyre
+assembly carries an unsprung mass $m_T$. The tyre itself is modeled
+to be an additional spring of stiffness $k_T$, with a damping coefficient
+$c_T$ between the wheel hub and the road surface, capturing the
+elastic dynamics of the tyre \& assembly interactions. The suspension element, whether a
+spring, air bellow, or magnetic pair, connects the hub joint to the
+vehicle body along the assembly arm.
+
+\input{quater_car}
+
+\vspace{1em}
+
+We define the following coordinates:
+\begin{enumerate}
+    \item $x_c(t)$: vertical displacement of the vehicle body from
+    its static equilibrium position
+    \item $x_T(t)$: vertical displacement of the hub joint from its
+    static equilibrium position
+    \item $R(t)$: road surface elevation, taken as the external input
+    to the system
+\end{enumerate}
+
+The assembly arm of total length $\ell$ connects the hub joint to
+the vehicle body at a mounting angle $\varphi$ measured from the
+vertical. The suspension element (spring, bellow, or magnets) runs
+along the assembly arm and has its own characteristic length $r$.
+A horizontal hub arm of length $h$ connects the base of the assembly
+to the hub joint, as seen in Figure~\ref{fig:geometry}.
+
+\vspace{1em}
+
+\textbf{Lemma:} Throughout this work the hub-to-chassis connection
+is treated as a unit point, and the system is analysed in the
+vertical direction only.
+
+\section{Geometric Reduction Factor}
+
+Since the assembly arm is mounted at angle $\varphi$ from the
+vertical, not all of the suspension force is transmitted in the
+vertical direction. To model the effective stiffness seen at the
+vehicle body, we perform the following:
+
+\vspace{1em}
+
+Let the hub joint undergo a virtual vertical displacement $\delta q$.
+The suspension element, running along the suspension arm at angle
+$\varphi$, is compressed by the component of this displacement
+along the arm axis:
+
+\begin{equation}
+    \delta_{\text{element}} = \delta q \cdot \cos\varphi
+\end{equation}
+
+The suspension element therefore exerts a restoring force
+$F_{\text{element}}$ along the assembly arm axis. The vertical
+component of this force (which is what acts on the vehicle body)
+is:
+
+\begin{equation}
+    F_{\text{vertical}} = F_{\text{element}} \cdot \cos\varphi
+\end{equation}
+
+For a linear element with stiffness constant $k_s$, substituting
+$F_{\text{element}} = k_s \cdot \delta_{\text{element}}$:
+
+\begin{equation}
+    F_{\text{vertical}} = k_s \cdot \delta q \cdot \cos^2\varphi
+\end{equation}
+
+Thus the effective stiffness in the vertical direction of the suspension element as
+seen by the vehicle body is:
+
+\begin{equation}
+    \boxed{k_{\text{eff}} = k_s \cdot \cos^2\varphi}
+\end{equation}
+
+Similarly the effective damping coefficient is:
+
+\begin{equation}
+    c_{\text{eff}} = c \cdot \cos^2\varphi
+\end{equation}
+
+This geometric reduction factor $\cos^2\varphi$ appears identically
+in all three systems and quantifies how the mounting angle softens
+the effective vertical response. At $\varphi = 0$ (perfectly
+vertical mounting) the full stiffness is transmitted; as
+$\varphi$ increases the effective stiffness decreases, since a
+greater proportion of the force acts horizontally along the hub. The assembly
+length $\ell$ and hub arm length $h$ are further related through
+the geometric constraint:
+
+\begin{equation}
+    \sin\varphi = \frac{h}{\ell}
+\end{equation}
+
+\section{Equations of Motion}
+
+With the geometric reduction factor established, we derive the equations of motion for the two-mass quarter-car system.
+
+\vspace{1em}
+
+For the \textbf{vehicle body} $m_c$, the suspension spring and damper act on the relative displacement and velocity between the body and hub. Both forces are scaled by $\cos^2\varphi$, giving
+\begin{equation}
+m_c \ddot{x}_c
+= -k_{\text{eff}}(x_c - x_T)
+- c_{\text{eff}}(\dot{x}_c - \dot{x}_T)
+\label{eq:body}
+\end{equation}
+
+For the \textbf{hub} $m_T$, the suspension forces act in the opposite direction, and the tyre contributes additional restoring and damping forces relative to the road profile $R(t)$:
+\begin{equation}
+m_T \ddot{x}_T
+= k_{\text{eff}}(x_c - x_T)
++ c_{\text{eff}}(\dot{x}_c - \dot{x}_T)
+- k_T(x_T - R)
+- c_T(\dot{x}_T - \dot{R})
+\label{eq:wheel}
+\end{equation}
+
+\vspace{1em}
+
+Introducing the state vector $\mathbf{Y} = [x_c, \dot{x}_c, x_T, \dot{x}_T]^T$, the system can be written in first-order form:
+\begin{equation}
+\mathbf{Y}' = A\mathbf{Y} + \mathbf{B}\dot{R}(t) + \mathbf{C}R(t)
+\end{equation}
+
+\begin{equation}
+\begin{bmatrix}
+\dot{x}_c \\[2pt]
+\ddot{x}_c \\[2pt]
+\dot{x}_T \\[2pt]
+\ddot{x}_T
+\end{bmatrix}
+=
+\begin{bmatrix}
+0 & 1 & 0 & 0 \\[4pt]
+-\tfrac{k_{\text{eff}}}{m_c} &
+-\tfrac{c_{\text{eff}}}{m_c} &
+\tfrac{k_{\text{eff}}}{m_c} &
+\tfrac{c_{\text{eff}}}{m_c} \\[8pt]
+0 & 0 & 0 & 1 \\[4pt]
+\tfrac{k_{\text{eff}}}{m_T} &
+\tfrac{c_{\text{eff}}}{m_T} &
+-\tfrac{k_{\text{eff}} + k_T}{m_T} &
+-\tfrac{c_{\text{eff}} + c_T}{m_T}
+\end{bmatrix}
+\mathbf{Y}
++
+\begin{bmatrix}
+0 \\ 0 \\ 0 \\ \tfrac{c_T}{m_T}
+\end{bmatrix}
+\dot{R}(t)
++
+\begin{bmatrix}
+0 \\ 0 \\ 0 \\ \tfrac{k_T}{m_T}
+\end{bmatrix}
+R(t)
+\end{equation}
+
+\vspace{1em}
+
+For analytical solutions throughout this work, we use a single-degree-of-freedom approximation: $k_T \to \infty$ and $m_T \to 0$, so that $x_T \to R(t)$. Substituting into (\ref{eq:body}) yields
+
+\begin{equation}
+m_c \ddot{x}_c + c_{\text{eff}} \dot{x}_c + k_{\text{eff}} x_c
+= k_{\text{eff}} R(t) + c_{\text{eff}} \dot{R}(t)
+\label{eq:sdof}
+\end{equation}
+
+This reduction isolates the suspension dynamics and enables cleaner closed-form solutions. Though the full two-mass model is retained for numerical simulations.
+
+\section{Output Metrics}
+
+We can now define the key output metrics used to evaluate each suspension system. These quantities are chosen to reflect physically meaningful aspects of ride quality and system response, allowing for direct comparison across different designs.
+
+\vspace{1em}
+
+We begin with \textbf{jerk}, defined as the third time derivative of the vehicle body displacement:
+\begin{equation}
+\vec{J}(t) = \dddot{x}_c(t)
+\end{equation}
+This serves as a primary comfort metric in ride quality analysis. Although human perception of 'smoothness' is not directly governed by jerk itself, changes in acceleration are closely correlated with how motion is felt by occupants, and thus change the perceived abruptness or harshness in the suspension feel.
+
+\vspace{1em}
+
+Next, we consider the \textbf{normal force}, which represents the vertical load transmitted through the suspension to the vehicle chassis:
+\begin{equation}
+\vec{N}(t) = m_c\left(\ddot{x}_c(t) + g\right)
+\end{equation}
+where $g = 9.81\ \text{m/s}^2$ is the acceleration due to gravity. This quantity directly corresponds to what occupants perceive as changes in their effective weight. When the normal force increases, passengers feel heavier (as in an upward acceleration), and when it decreases, they feel lighter. As such, fluctuations in $\vec{N}(t)$ provide a clear measure of how strongly road inputs are being transmitted to the rider.
+
+\vspace{1em}
+
+Finally, the \textbf{transient decay time} $S$ is defined as the time for the displacement
+envelope to fall to $5\%$ of its initial value. For each damping regime this gives
+a distinct closed form, since the structure of the homogeneous solution changes
+across the three cases:
+
+\begin{equation}
+    S =
+    \begin{cases}
+        \dfrac{\ln 20}{\zeta\,\omega_0}
+        & \zeta < 1 \\[12pt]
+        \dfrac{4.74}{\omega_0}
+        & \zeta = 1 \\[12pt]
+        \dfrac{\ln 20}{\left(\zeta - \sqrt{\zeta^2 - 1}\right)\omega_0}
+        & \zeta > 1
+    \end{cases}
+    \label{eq:decay_time}
+\end{equation}
+
+The damping ratio $\zeta$ is the dimensionless grouping obtained when the linear suspension law~\eqref{eq:sdof} is reduced to the standard oscillator~\eqref{eq:mac_standard}: it compares the effective dashpot rate $c_{\mathrm{eff}}$ with the critical value $2\sqrt{m_c k_{\mathrm{eff}}}=2m_c\omega_0$ at which oscillatory motion disappears (see~\eqref{eq:mac_zeta_def}). Formulas~\eqref{eq:decay_time} therefore inherit their piecewise structure directly from the homogeneous dynamics paired with~\eqref{eq:mac_standard}: as $\zeta$ moves across unity the characteristic polynomial attached to~\eqref{eq:mac_eig} undergoes a qualitative change (complex conjugate roots, a repeated real root, or two distinct real roots), so alternative algebraic decay rates must be used when estimating how quickly $|x_c(t)|$ lingers above $5\%$ of its initial excursion.
+
+\newpage
+
+\section{Road Conditions}
+\label{sec:road_conditions}
+
+All three systems are evaluated under the same three standardised
+road inputs to enable direct comparison.
+
+\vspace{1em}
+
+\textbf{Step bump}: This simulates a kerb or abrupt road edge, modelled as a step function of fixed height $H_b = 0.05$ m:
+\begin{equation}
+    R_{\text{bump}}(t) = H_b\cdot u(t)
+\end{equation}
+where $u(t)$ is the unit step. This tests the transient response
+and settling behaviour of each system.
+
+\vspace{1em}
+
+\textbf{Sinusoidal terrain}: This simulates a washboard road or repeated speed bumps, modelled as:
+\begin{equation}
+    R_{\text{sin}}(t) = A_r\sin(\omega_r t), \qquad
+    A_r = 0.02\text{ m}
+\end{equation}
+where $\omega_r$ sweeps across the range 0.5 to 15 Hz to capture
+the full forced-response picture including the resonance peak.
+This tests the steady-state behaviour and frequency sensitivity
+of each design.
+
+\vspace{1em}
+
+\textbf{Pothole}: This simulates a localised road depression, modelled as a downward half-sine pulse of fixed depth $H_p = 0.04$ m and
+width $T_p = 0.3$ s:
+\begin{equation}
+    R_{\text{pot}}(t) =
+    \begin{cases}
+        -H_p\sin\!\left(\dfrac{\pi t}{T_p}\right) &
+        0 \leq t \leq T_p \\[6pt]
+        0 & t > T_p
+    \end{cases}
+\end{equation}
+
+\vspace{1em}
+
+The baseline parameters are partially based on the quarter-car
+values reported in \parencite{mahala2009}. Assembly lengths $\ell$ and $h$
+are not listed there and are taken here as representative generic MacPherson
+geometry for the kinematic reduction $\sin\varphi=h/\ell$. Numerical values appear in Table~\ref{tab:params}.
+
+\vspace{1em}
+
+\begin{table}[!h]
+\centering
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Parameter} & \textbf{Symbol} & \textbf{Value} & \textbf{Unit} \\
+\midrule
+Sprung mass (per corner) & $m_c$ & 300 & kg \\[4pt]
+Unsprung mass & $m_T$ & 15 & kg \\[4pt]
+Tyre stiffness & $k_T$ & 200{,}000 & N/m \\[4pt]
+Tyre damping & $c_T$ & 100 & N$\cdot$s/m \\[4pt]
+Suspension damping & $c$ & 2{,}000 & N$\cdot$s/m \\[4pt]
+Assembly length & $\ell$ & 0.40 & m \\[4pt]
+Hub arm length & $h$ & 0.15 & m \\
+\bottomrule
+\end{tabular}
+\caption{Baseline vehicle parameters shared across all three suspension models. Mass, tyre, and nominal damping entries follow the quarter-car values reported in \parencite{mahala2009}; $\ell$ and $h$ are representative assembly dimensions.}
+\label{tab:params}
+\end{table}
+
+
+\chapter{MacPherson Strut}
+
+
+The MacPherson strut is among the most widely adopted independent suspension layouts in modern passenger vehicles~\parencite{purushotham2013comparative}. It consists of a coil spring and
+hydraulic damper arranged co-axially along the assembly arm, with
+the assembly arm itself acting as the structural link between the
+hub joint and the vehicle body. 
+
+\vspace{1em}
+
+We model the spring element as a
+linear restoring force and the damper as a linear viscous drag,
+giving a system that is a variably-damped harmonic oscillator.
+
+\section{Force Law \& Effective Stiffness}
+
+The spring exerts a restoring force proportional to its compression
+from the natural length $r_0$:
+\begin{equation}
+    F_{\text{spring}} = k\left(r - r_0\right)
+\end{equation}
+where $k$ is the spring stiffness and $r$ is the instantaneous spring
+length. Since the spring runs along the assembly arm at angle
+$\varphi$, applying the geometric reduction from the previous chapter:
+
+\begin{equation}
+    k_{\text{eff}} = k\cos^2\varphi
+    \qquad
+    c_{\text{eff}} = c\cos^2\varphi
+\end{equation}
+
+The spring length $r$ directly sets the compression range available
+before the spring bottoms out (fully compressed) or extends to its
+solid height. The equilibrium compression under the static weight
+of the vehicle is:
+
+\begin{equation}
+    \delta_{\text{static}} = \frac{m_c g}{k_{\text{eff}}}
+    = \frac{m_c g}{k\cos^2\varphi}
+\end{equation}
+
+This determines how much of the spring travel $r$ is consumed at
+rest, and thus how much dynamic range remains for road inputs.
+Longer springs provide more available travel; shorter springs
+reduce the buffer before mechanical contact.
+
+\section{Equation of Motion}
+
+Substituting the MacPherson force law into the SDOF equation
+(\ref{eq:sdof}):
+
+\begin{equation}
+    m_c\ddot{x}_c + c\cos^2\!\varphi\;\dot{x}_c
+    + k\cos^2\!\varphi\; x_c
+    = k\cos^2\!\varphi\; R(t) + c\cos^2\!\varphi\;\dot{R}(t)
+\end{equation}
+
+Dividing through by $m_c$ and defining the natural frequency and
+damping ratio:
+
+\begin{equation}
+    \omega_0 = \sqrt{\frac{k\cos^2\varphi}{m_c}}
+    \qquad
+    \zeta = \frac{c\cos^2\varphi}{2m_c\omega_0}
+    = \frac{c\cos^2\varphi}{2\sqrt{k\cos^2\varphi\cdot m_c}}
+    \label{eq:mac_zeta_def}
+\end{equation}
+
+the equation of motion takes the standard form:
+
+\begin{equation}
+    \ddot{x}_c + 2\zeta\omega_0\dot{x}_c + \omega_0^2\, x_c
+    = \omega_0^2\, R(t) + 2\zeta\omega_0\dot{R}(t)
+    \label{eq:mac_standard}
+\end{equation}
+
+Taking the associated homogeneous equation by setting $R(t) = 0$:
+
+\begin{equation}
+    \ddot{x}_c + 2\zeta\omega_0\dot{x}_c + \omega_0^2\, x_c = 0
+    \label{eq:mac_hom}
+\end{equation}
+
+\section{Solving the System}
+
+Since the road input $R(t)$ is the forcing term,
+we first solve the \textbf{homogeneous equation} to find the
+natural response of the system.
+
+\begin{equation}
+    \ddot{x}_c + 2\zeta\omega_0\dot{x}_c + \omega_0^2\, x_c = 0
+    \label{eq:mac_hom2}
+\end{equation}
+
+To solve this, we write this second order system as a set of two-component first-order systems:
+
+\begin{equation}
+    \mathbf{Y}' = A\mathbf{Y}, \qquad
+    \begin{bmatrix} \dot{x}_c \\ \ddot{x}_c \end{bmatrix}
+    =
+    \begin{bmatrix} 0 & 1 \\ -\omega_0^2 & -2\zeta\omega_0
+    \end{bmatrix}
+    \mathbf{Y}
+\end{equation}
+
+\begin{itemize}[]
+    \item $\mathbf{Y} = [x_c,\, \dot{x}_c]^{\mathsf T}$.
+    \item With this ordering, $\mathbf{Y}'=[\dot{x}_c,\,\ddot{x}_c]^{\mathsf T}$, and comparing entries in $\mathbf{Y}'=A\mathbf{Y}$ reproduces $\dot{x}_c$ as the second state component while the bottom row encodes the homogeneous acceleration $\ddot{x}_c=-\omega_0^2 x_c-2\zeta\omega_0\dot{x}_c$.
+\end{itemize}
+
+\noindent\textbf{Ansatz:} Since $A$ is a constant-coefficient
+matrix, we assume a straight-line solution of the form:
+
+\begin{equation}
+    \mathbf{Y}(t) = e^{\lambda t}\mathbf{v}
+\end{equation}
+
+Substituting into $\mathbf{Y}' = A\mathbf{Y}$:
+
+\begin{equation}
+    \lambda e^{\lambda t}\mathbf{v} = A e^{\lambda t}\mathbf{v}
+    \implies (A - \lambda I)\mathbf{v} = \mathbf{0}
+\end{equation}
+
+For a non-trivial solution $\mathbf{v} \neq \mathbf{0}$ to exist,
+the matrix $(A - \lambda I)$ must be singular, which requires:
+
+\begin{equation}
+    \det(A - \lambda I) = 0
+\end{equation}
+
+\noindent\textbf{Characteristic Equation:}
+
+\begin{align}
+    \det\begin{bmatrix} -\lambda & 1 \\ -\omega_0^2 &
+    -2\zeta\omega_0 - \lambda \end{bmatrix} &= 0 \\[6pt]
+    \lambda^2 + 2\zeta\omega_0\lambda + \omega_0^2 &= 0
+\end{align}
+
+\begin{equation}
+    \lambda = \frac{-2\zeta\omega_0 \pm
+    \sqrt{4\zeta^2\omega_0^2 - 4\omega_0^2}}{2}
+    = -\zeta\omega_0 \pm \omega_0\sqrt{\zeta^2 - 1}
+    \label{eq:mac_eig}
+\end{equation}
+
+Viewed as a bifurcation parameter for the linearisation $\mathbf{Y}'=A\mathbf{Y}$, the damping ratio $\zeta$ controls the discriminant $\zeta^2-1$ of the characteristic equation~\eqref{eq:mac_eig}: its sign partitions parameter space into three qualitatively distinct dynamical regimes (under-damped spiral, critically damped degenerate node, over-damped stable node).
+
+\subsection*{Underdamped Case ($\zeta < 1$)}
+
+When $\zeta < 1$ the discriminant is negative, so the eigenvalues
+are a pair of complex conjugates:
+
+\begin{equation}
+    \lambda_{1,2} = -\zeta\omega_0 \pm i\omega_d,
+    \qquad \omega_d = \omega_0\sqrt{1 - \zeta^2}
+\end{equation}
+
+where $\omega_d$ is the damped natural frequency. The two
+straight-line solutions are:
+
+\begin{equation}
+    \mathbf{Y}_1(t) = e^{(-\zeta\omega_0 + i\omega_d)t}
+    \begin{bmatrix} 1 \\ -\zeta\omega_0 + i\omega_d \end{bmatrix}
+    \qquad
+    \mathbf{Y}_2(t) = e^{(-\zeta\omega_0 - i\omega_d)t}
+    \begin{bmatrix} 1 \\ -\zeta\omega_0 - i\omega_d \end{bmatrix}
+\end{equation}
+
+Since $x_c(t)$ must be real, we take the real part of the
+superposition. Writing via Euler's formula:
+
+\begin{equation}
+    = e^{(-\zeta\omega_0 \pm i\omega_d)t}
+\end{equation}
+
+\begin{equation}
+    =e^{-\zeta\omega_0 t}(\cos\omega_d t \pm i\sin\omega_d t)
+\end{equation}
+
+\begin{equation}
+    x_c(t) = e^{-\zeta\omega_0 t}
+    \left[c_1\cos(\omega_d t) + c_2\sin(\omega_d t)\right]
+    \label{eq:underdamped}
+\end{equation}
+
+The exponential factor $e^{-\zeta\omega_0 t}$ acts as a decaying
+envelope present within the system as it returns to equilibrium through a series of diminishing oscillations. Physically this
+manifests as a bouncy ride that gradually settles. The equilibrium
+is a \textbf{spiral sink} in the phase plane.
+
+\subsection*{Critically Damped Case ($\zeta = 1$)}
+
+When $\zeta = 1$ the discriminant is exactly zero, giving a
+repeated real eigenvalue $\lambda = -\omega_0$. A repeated
+eigenvalue yields only one straight-line solution, so a second
+linearly independent solution must be found by reduction of order,
+giving a factor of $t$ due to resonace within the system:
+
+\begin{equation}
+    x_c(t) = e^{-\omega_0 t}\left[c_1 + c_2 t\right]
+    \label{eq:critical}
+\end{equation}
+
+This is the fastest possible return to equilibrium without any
+oscillation. Critically damped suspension is therefore the
+theoretical optimum, since it eliminates bounce whilst settling
+as quickly as the system allows. The equilibrium is a
+\textbf{stable degenerate sink}.
+
+\subsection*{Overdamped Case ($\zeta > 1$)}
+
+When $\zeta > 1$ the discriminant is positive and both eigenvalues
+are real and distinct:
+
+\begin{equation}
+    \lambda_{1,2} = -\zeta\omega_0 \pm \omega_0\sqrt{\zeta^2 - 1}
+\end{equation}
+
+Both are negative since $\sqrt{\zeta^2 - 1} < \zeta$ for all
+finite $\zeta$. The two straight-line solutions are
+$e^{\lambda_1 t}\mathbf{v}_1$ and $e^{\lambda_2 t}\mathbf{v}_2$,
+giving the general solution:
+
+\begin{equation}
+    x_c(t) = c_1 e^{\lambda_1 t} + c_2 e^{\lambda_2 t}
+    \label{eq:overdamped}
+\end{equation}
+
+The system returns to equilibrium without oscillation but more
+slowly than the critically damped case, since the dominant mode
+$e^{\lambda_1 t}$ decays slower than $e^{-\omega_0 t}$. This
+manifests as a stiff, sluggish response: the suspension
+resists compression and takes longer to recover. In turn acting as a \textbf{stable sink} equilibrium.
+
+\vspace{1em}
+
+In all three cases the general solution constants $c_1$ and $c_2$
+are determined by the initial conditions $x_c(0)$ and
+$\dot{x}_c(0)$, which are set by the state of the system at the
+moment of impact.
+
+\section{Implications \& Parameter Analysis}
+
+From the solution derived above, the MacPherson strut's behaviour
+is governed by two key derived quantities: the natural frequency
+$\omega_0 = \sqrt{k\cos^2\varphi/m_c}$ and the damping ratio
+$\zeta = c\cos^2\varphi/(2m_c\omega_0)$.
+
+\vspace{1em}
+
+Increasing the spring stiffness $k$ raises $\omega_0$ and thus
+shifts the resonance peak to higher frequencies, which can move it
+out of the range of typical road excitations. However it also
+increases the normal force transmitted during impacts, making the
+ride harsher. Decreasing $k$ softens the ride but lowers $\omega_0$,
+which can bring the vibration into the range of human-perceptible
+frequencies ($\leq0.5$ Hz), inducing motion sickness; as noted in \cite{ATSUMI2002341}.
+
+\vspace{1em}
+
+Similarly, increasing the mounting angle $\varphi$ reduces $\cos^2\varphi$
+and thus reduces both $k_{\text{eff}}$ and $c_{\text{eff}}$
+simultaneously. This softens the ride but also reduces the damping
+effectiveness, potentially pushing the system toward the underdamped
+regime and increasing the transient decay time.  Lastly, the spring length $r$ effectively determines the available suspension travel when responding to road inputs. In other words, it sets the maximum amplitude of road excitation the system can accommodate and, in turn, how much energy it can absorb before bottoming out or topping out. This ultimately defines the valid operating range of the model.
+
+\chapter{Air Suspension}
+
+Air suspension replaces the coil spring of the MacPherson strut
+with a pressurised rubber bellow. The restoring force is no longer
+provided by a metal spring but by the compressed air inside the
+bellow, whose pressure changes as the bellow is compressed or
+extended. Since air is a compressible fluid, the force law is
+nonlinear; however, for small displacements around the equilibrium,
+the system linearises to an effective spring, and the resulting
+equation of motion is formally identical to the MacPherson strut
+with a pressure-dependent and geometry-dependent effective stiffness.
+
+\section{Bellow Geometry \& Force Law}
+
+We begin by modelling the bellow as a cylindrical air chamber with
+width $w$ (its diameter) and length $r$ at equilibrium, containing
+air at pressure $P_0$. From this geometry, the cross-sectional area
+and initial volume follow directly:
+
+\begin{equation}
+    A_b = \pi\left(\frac{w}{2}\right)^2
+    \qquad
+    V_0 = A_b \cdot r
+\end{equation}
+
+When the bellow is compressed by a displacement $\delta$, its volume
+decreases to $V = V_0 - A_b\delta$. Assuming the compression occurs
+quickly relative to heat exchange with the surroundings, the process
+is well-approximated as adiabatic:
+
+\begin{equation}
+    P(\delta) = P_0\left(\frac{V_0}{V_0 - A_b\delta}\right)^\gamma
+\end{equation}
+
+where $\gamma = 1.4$ for air. The dynamic restoring force is then:
+
+\begin{equation}
+    F_{\text{dynamic}}(\delta) = A_b P_0
+    \left[\left(\frac{V_0}{V_0 - A_b\delta}\right)^\gamma - 1\right]
+\end{equation}
+
+It should be noted that the model equates the total thermodynamic
+volume $V_0 = A_b r$ with the volume enclosed within the bellow
+itself. In practice, many pneumatic suspension systems incorporate
+a separate rigid auxiliary surge reservoir of volume $V_{\text{res}}$,
+so that the total compressible volume becomes $V_{\text{total}} =
+A_b r + V_{\text{res}}$. The governing force law and its
+linearisation remain formally identical under this replacement. This work omits the surge tank for simplicity, but
+$V_0$ should be understood as a tuneable quantity in practice.
+
+\section{Linearisation Around Equilibrium}
+
+With the bellow force law being nonlinear, we analyse the behaviour
+of the system near its equilibrium by applying a perturbative change
+of variables. The goal is to identify the effective linear stiffness
+and confirm the structure of the system before solving it in the
+next section.
+
+\vspace{1em}
+
+We write the SDOF equation of motion with the full nonlinear bellow
+force and no road input as a two-component first-order system.
+Letting $x = x_c$ denote the body displacement and
+$y = \dot{x}_c$ the body velocity:
+
+\begin{equation}
+    \begin{cases}
+        \dot{x} = y \\[6pt]
+        \dot{y} = -\dfrac{\cos^2\!\varphi}{m_c}
+        F_{\text{dynamic}}(x)
+        - \dfrac{c\cos^2\!\varphi}{m_c}\,y
+    \end{cases}
+\end{equation}
+
+\subsection*{Nullclines \& Equilibria}
+
+The equilibria satisfy $\dot{x} = 0$ and $\dot{y} = 0$
+simultaneously. The $x$-nullcline ($\dot{x} = 0$) is $y = 0$.
+The $y$-nullcline ($\dot{y} = 0$) requires:
+
+\begin{equation}
+    F_{\text{dynamic}}(x) = -c\cos^2\!\varphi\; y
+\end{equation}
+
+Since $F_{\text{dynamic}}(x) = 0$ only at $x = 0$, the two
+nullclines intersect uniquely at $(x_0,\, y_0) = (0,\, 0)$,
+which is the sole equilibrium within the physically valid domain
+$|x| < r$.
+
+\subsection*{Change of Variables}
+
+\begin{equation}
+    x = x_0 + u
+    \qquad
+    y = y_0 + v
+\end{equation}
+
+where $u$ and $v$ are assumed as small perturbations. 
+
+\vspace{1em}
+
+Expanding $F_{\text{dynamic}}(u)$ in a Taylor series about $u = 0$:
+
+\begin{equation}
+    F_{\text{dynamic}}(u) = F_{\text{dynamic}}(0)
+    + F_{\text{dynamic}}'(0)\,u + O(u^2)
+    = 0 + k_{\text{air}}\,u + O(u^2)
+\end{equation}
+
+\vspace{1em}
+
+where $F_{\text{dynamic}}'(0) = k_{\text{air}}$ is the slope of
+the force law at equilibrium:
+
+\begin{equation}
+    k_{\text{air}} = \frac{d}{d\delta}
+    \left[A_b P_0\left(
+    \frac{V_0}{V_0 - A_b\delta}\right)^\gamma\right]_{\delta=0}
+    = \frac{\gamma P_0 A_b^2}{V_0}
+\end{equation}
+
+Substituting $V_0 = A_b r$ then $A_b = \pi(w/2)^2$:
+
+\begin{equation}
+    k_{\text{air}} = \frac{\gamma P_0 A_b}{r}
+    \qquad\implies\qquad
+    \boxed{k_{\text{air}} = \frac{\gamma P_0 \pi w^2}{4r}}
+\end{equation}
+
+Dropping the higher-order terms and incorporating the geometric
+reduction factor, the effective vertical stiffness is:
+
+\begin{equation}
+    k_{\text{eff,air}} = k_{\text{air}}\cos^2\varphi
+    = \frac{\gamma P_0 \pi w^2 \cos^2\varphi}{4r}
+\end{equation}
+
+\section{Equation of Motion}
+
+Since the linearized bellow force is formally identical to a linear
+spring with stiffness $k_{\text{air}}$, the equation of motion is:
+
+\begin{equation}
+    m_c\ddot{x}_c + c\cos^2\!\varphi\;\dot{x}_c
+    + k_{\text{eff,air}}\,x_c
+    = k_{\text{eff,air}}\,R(t) + c\cos^2\!\varphi\;\dot{R}(t)
+    \label{eq:air_eom}
+\end{equation}
+
+with natural frequency and damping ratio:
+
+\begin{equation}
+    \omega_{0,\text{air}} = \sqrt{\frac{k_{\text{eff,air}}}{m_c}}
+    = \cos\varphi\sqrt{\frac{\gamma P_0\pi w^2}{4rm_c}}
+    \qquad
+    \zeta_{\text{air}} = \frac{c\cos^2\varphi}{2m_c\,\omega_{0,\text{air}}}
+\end{equation}
+
+For the homogeneous analysis we set $R(t) = 0$:
+
+\begin{equation}
+    \ddot{x}_c + 2\zeta_{\text{air}}\omega_{0,\text{air}}\dot{x}_c
+    + \omega_{0,\text{air}}^2\, x_c = 0
+    \label{eq:air_hom}
+\end{equation}
+
+\section{Solving the System}
+
+When solving this system with a fixed bellows pressure (P), the resulting dynamics are identical to those in the previous section. In particular, the system leads to the same characteristic equation as the MacPherson strut, since the linearized equations of motion retain the same second-order form. Consequently, both systems allow for the same  eigenvalue classification and therefore identical qualitative phase-plane dynamics: under-damped spiral sink, critically damped node, and overdamped node regimes occur under the same conditions
+$\zeta < 1$, $\zeta = 1$, and $\zeta > 1$.
+
+\subsection{Variable Pressure Analysis}
+
+In fixed pressure mode the equilibrium stiffness is set at design time and cannot adapt
+to changing load or road conditions. A variable pressure controller instead adjusts $P_0$
+continuously in response to body displacement, maintaining ride height by modifying the
+restoring force directly:
+
+\begin{equation}
+    P_0(x_c) = P_{\text{nom}} + \kappa x_c, \qquad \kappa > 0
+    \label{eq:control_law}
+\end{equation}
+
+so that compression ($x_c > 0$) raises pressure and extension ($x_c < 0$) lowers it.
+Since the bellow requires a positive pressure differential to maintain structural integrity,
+a lower bound $P_{\min} = P_{\text{atm}} + \Delta P$ is enforced, where $\Delta P$ is a
+safety margin against collapse. The control law saturates at the displacement
+
+\begin{equation}
+    x^* = \frac{P_{\min} - P_{\text{nom}}}{\kappa} < 0
+\end{equation}
+
+below which the pressure is held fixed at $P_{\min}$. The substituted force law is
+therefore piecewise:
+
+\begin{equation}
+    F(x_c) =
+    \begin{cases}
+        A_b(P_{\text{nom}} + \kappa x_c)
+        \!\left[\!\left(\dfrac{V_0}{V_0 - A_b x_c}\right)^{\!\gamma} - 1\right],
+        & x_c \geq x^* \\[12pt]
+        A_b\, P_{\min}
+        \!\left[\!\left(\dfrac{V_0}{V_0 - A_b x_c}\right)^{\!\gamma} - 1\right],
+        & x_c < x^*
+    \end{cases}
+    \label{eq:F_piecewise}
+\end{equation}
+
+The two branches agree at $x_c = x^*$, so $F$ is continuous, but $\partial F/\partial x_c$
+is discontinuous there. In turn, the first-order system takes the same form as before:
+
+\begin{equation}
+    \begin{cases}
+        \dot{x} = y \\[6pt]
+        \dot{y} = -\dfrac{\cos^2\!\varphi}{m_c}\,F(x) - \dfrac{c\cos^2\!\varphi}{m_c}\,y
+    \end{cases}
+    \label{eq:var_system}
+\end{equation}
+
+with $F$ now given by~\eqref{eq:F_piecewise}.
+
+\subsection*{Nullclines and Equilibria}
+
+The $x$-nullcline is $y = 0$ in both zones. Setting $\dot{y} = 0$ with $y = 0$ requires
+$F(x) = 0$.
+
+\vspace{1em}
+
+In the active zone ($x \geq x^*$), the pressure factor $P_{\text{nom}} + \kappa x$
+is positive throughout the physical domain, so $F(x) = 0$ only when the compression
+bracket vanishes, (i.e.\ at $x = 0$). Since ($x^* < 0$), the origin lies strictly inside
+the active zone, and the unique equilibrium is $(x_0, y_0) = (0, 0)$.
+
+\vspace{1em}
+
+In the passive zone ($x < x^*$), $F(x) = 0$ again requires $x = 0$, which lies outside
+the passive zone. The passive subsystem therefore has no equilibrium of its own; the
+restoring force at $P_{\min}$ drives any trajectory entering this zone back across $x^*$
+and into the active zone.
+
+\vspace{1em}
+
+The system retains a single global equilibrium at the origin. The switching boundary
+$x = x^*$ is not a fixed point but a threshold that separates two dynamically distinct
+regions.
+
+\subsection*{Linearisation}
+
+Writing $F(x) = A_b(P_{\text{nom}} + \kappa x)\,h(x)$ with $h(x) = (V_0/(V_0 - A_b x))^\gamma - 1$
+and differentiating at $x = 0$, where $h(0) = 0$:
+
+\begin{equation}
+    F'(0) = A_b \kappa \cdot h(0) + A_b P_{\text{nom}} \cdot h'(0)
+    = 0 + A_b P_{\text{nom}} \cdot \frac{\gamma A_b}{V_0}
+    = k_{\text{air,nom}}
+\end{equation}
+
+The linearised stiffness at the equilibrium is identical to the fixed-pressure case at
+$P_{\text{nom}}$; the gain $\kappa$ does not appear at first order. The Jacobian and its
+eigenvalue structure are therefore unchanged from equation~\eqref{eq:air_hom}, and the
+local stability classification carries over directly.
+
+\vspace{1em}
+
+\section{Bifurcation Structure}
+
+The two operating zones have different effective pressures and therefore different
+damping ratios. Since $\zeta \propto P_0^{-1/2}$ from the natural frequency expression
+in~\eqref{eq:air_eom}, the passive zone (at $P_{\min} < P_{\text{nom}}$) is always more
+heavily damped than the active zone. Whether it is overdamped or underdamped depends on
+where $P_{\min}$ sits relative to the critical pressure $P_0^*$ at which $\zeta = 1$.
+
+\vspace{1em}
+
+Setting $\zeta(P_0^*) = 1$:
+
+\begin{equation}
+    \frac{c\cos^2\!\varphi}{2m_c\,\omega_0(P_0^*)} = 1
+    \qquad\implies\qquad
+    \boxed{P_0^* = \frac{c^2 r \cos^2\!\varphi}{\gamma \pi w^2 m_c}}
+    \label{eq:critical_P}
+\end{equation}
+
+This threshold, together with the collapse bound $P_{\text{atm}}$, partitions the
+admissible range $P_{\text{atm}} \leq P_{\min} \leq P_{\text{nom}}$ into three regimes
+with qualitatively distinct global phase portraits:
+
+\vspace{1em}
+
+$\bm{P_{\min} > P_0^*}$: The passive zone is underdamped. Trajectories entering it
+continue to spiral, crossing $x^*$ back into the active zone whilst still oscillating.
+The global phase portrait is a spiral sink throughout, with a change in the rate of
+curvature at $x = x^*$.
+
+\vspace{1em}
+
+$\bm{P_{\min} = P_0^*:}$ The passive zone is exactly critically damped. Trajectories
+entering it approach $x^*$ along a node rather than a spiral, returning without
+overshoot. This is the boundary case separating oscillatory from monotone passive-zone
+behaviour.
+
+\vspace{1em}
+
+$\bm{P_{\text{atm}} < P_{\min} < P_0^*:}$ The passive zone is overdamped. Extension
+events that drive $x_c$ below $x^*$ are absorbed monotonically, without rebound
+oscillation, before the trajectory re-enters the active zone. This is the preferred
+regime for ride comfort under large disturbances such as a wheel dropping into a pothole.
+
+\vspace{1em}
+
+$\bm{P_{\min} \leq P_{\text{atm}}:}$ The bellow pressure falls to or below
+atmospheric. The internal-to-external pressure differential vanishes or reverses,
+eliminating the outward restoring force entirely and causing bellow collapse. The
+effective stiffness $k_{\text{air}} = \gamma P_0 A_b^2 / V_0$ tends to zero, the
+equilibrium at the origin loses its restoring character, and the suspension fails.
+The constraint $P_{\min} > P_{\text{atm}}$ must therefore be treated as a hard bound
+on any variable-pressure control design.
+
+\vspace{1em}
+
+The full design constraint chain is:
+
+\begin{equation}
+    \boxed{P_{\text{atm}} \;<\; P_{\min} \;\leq\; P_0^* \;<\; P_{\text{nom}}}
+\end{equation}
+
+where the leftmost inequality prevents collapse, the middle places the passive zone
+in the overdamped regime, and the rightmost is required for the controller to have authority (i.e.\ room to reduce pressure below nominal on extension).
+
+\section{Implications and Parameter Analysis}
+
+Having established the governing equations and their linearised form, it is worth examining 
+how the physical and thermodynamic parameters of the air suspension shape its dynamic 
+behaviour, and in turn how the system's two operating modes differ in their response to 
+sustained or large-amplitude disturbances.
+
+\subsection{Thermodynamic Frequency Dependence}
+
+The thermodynamic process governing compression further modifies this behaviour in a frequency-dependent manner. At higher frequencies, compression occurs too rapidly for meaningful heat exchange with the surroundings, so the process is approximately 
+adiabatic, leading to a larger pressure rise per unit displacement and an increased  effective stiffness. At lower frequencies the process approaches isothermal, reducing 
+the effective stiffness accordingly. This mechanism explains why air suspension systems feel more compliant at low speeds, where road inputs evolve slowly enough for the gas to exchange heat, and stiffer at high speeds, where they do not.
+
+\vspace{1em}
+
+Due to this, the tuning of a car suspension with air-pneumatics is fundamentally different than for one with springs, as not only does one have to account for the size and pressure of the bellows, but also the environment temperature outside the car near the suspension as within certain climate conditions, the air outside the vehicle can notably effect the feel and ride of the suspension as noted by \cite{huang2025airsuspension}.
+
+\subsection{Fixed and Variable Pressure Modes}
+
+The system can operate in two distinct modes depending on how the equilibrium pressure $P_0$ is controlled. In fixed pressure mode, $P_0$ is held constant and the bellow behaves as a passive nonlinear spring whose stiffness is determined entirely at design  time. In variable pressure mode, a controller adjusts $P_0$ in response to body  displacement $x_c$, actively modifying the restoring force to maintain ride height under changing load conditions.
+
+\vspace{1em}
+
+For small to moderate excitations, the two modes behave nearly identically: the controller introduces only small corrections about the equilibrium pressure, and  the linearized dynamics remain dominant throughout.
+
+\vspace{1em}
+
+The distinction becomes significant under large or sustained disturbances. In fixed  pressure mode the system passively follows load changes, so ride height shifts with  mass variation.
+
+\vspace{1em}
+
+Comparatively, variable pressure mode actively compensates by adjusting $P_0$,  keeping the system near its nominal operating point and preserving consistent  suspension behavior across varying load conditions. Fixed pressure systems are  therefore simpler and more robust, whilst variable pressure systems are better suited  to applications where load varies significantly, such as passenger or commercial  vehicles where maintaining a consistent ride height is a practical requirement. As stated in \cite{YU2024160}, "Air springs have been further developed and are utilized in luxury passenger cars to enhance ride comfort, with the spring stiffness\ldots".
+
+\chapter{Magnetic Suspension}
+
+The magnetic suspension replaces the conventional hydraulic damper with one
+containing a magnetically controlled fluid, whilst retaining a mechanical spring
+for the restoring force. Compared with a passive coil-and-dashpot assembly whose dissipative coefficient is fixed after manufacture, the MR layout lets effective damping track coil current because the ferrous suspension responds to the imposed magnetising field. Increasing $I$ strengthens $\mathbf{H}$ through Ampère's law ($\oint \mathbf{H}\!\cdot d\mathbf{l}$ scales with the enforced winding current), which redraws the flux-density $\mathbf{B}$ throughout the piston gap while Gauss's law for magnetism still enforces $\nabla\!\cdot\!\mathbf{B}=0$ everywhere; the geometry analysed below follows the piston-gap arrangement discussed by \parencite{shinde2025magnetic}.
+
+\section{MR Fluid and Damping Law}
+
+The damper is filled with a magneto-rheological fluid: an oil in which microscopic
+ferromagnetic particles are suspended. Without any applied field the particles are
+randomly distributed and the fluid flows freely through the piston opening, producing
+a base viscous damping force characterized by coefficient $c_0$. An electromagnet
+wound around the piston generates an axial field proportional to the supplied
+current $I$:
+
+\begin{equation}
+    H = nI
+\end{equation}
+
+where $n$ is the coil turn density in turns per meter. As $H$ increases, the
+ferromagnetic particles align themselves transversely to the direction of fluid flow,
+forming structures that increasingly obstruct the opening. In turn increasing the flow resistance set by the total stress of the aligned suspension. This scales with the magnetic pressure as:
+
+\begin{equation}
+    \tau_y = \alpha\mu_0 H^2 = \alpha\mu_0 n^2 I^2
+\end{equation}
+
+where $\alpha$ is a fluid-dependent constant and $\mu_0 = 4\pi\times10^{-7}$ H/m (magnetic permeability of free space).
+Since the additional damping force is proportional to this total stress integrated
+over the piston face area $A_p$ and divided by the opening gap $d_g$, the total
+effective damping coefficient is:
+
+\begin{equation}
+    c(I) = c_0 + \frac{\alpha\mu_0 n^2 A_p}{d_g}\,I^2 = c_0 + \beta I^2
+    \label{eq:mr_damping}
+\end{equation}
+
+The damping is therefore quadratic in current: thus, when current is zero, the model has a passive baseline of $c_0$, and increasing $I$ raises $c(I)$ continuously up to the coil's rated limit.
+
+\section{Equation of Motion}
+
+Since the spring still provides a linear restoring force with stiffness $k$,
+substituting~\eqref{eq:mr_damping} into the SDOF equation~\eqref{eq:sdof} gives:
+
+\begin{equation}
+    m_c\ddot{x}_c + c(I)\cos^2\!\varphi\;\dot{x}_c + k\cos^2\!\varphi\; x_c
+    = k\cos^2\!\varphi\; R(t) + c(I)\cos^2\!\varphi\;\dot{R}(t)
+    \label{eq:mr_eom}
+\end{equation}
+
+Dividing through by $m_c$ and identifying the natural frequency and damping ratio:
+
+\begin{equation}
+    \omega_0 = \cos\varphi\sqrt{\frac{k}{m_c}}
+    \qquad
+    \zeta(I) = \frac{(c_0 + \beta I^2)\cos^2\!\varphi}{2m_c\omega_0}
+    \label{eq:mr_zeta}
+\end{equation}
+
+The natural frequency $\omega_0$ depends only on the spring and geometry, so it
+is fixed at design time. The damping ratio $\zeta(I)$ is a monotonically increasing
+function of $I$, beginning at the passive value $\zeta_0 = c_0\cos^2\!\varphi\,/
+(2m_c\omega_0)$ and growing without bound. This decouples the two governing
+parameters: $\omega_0$ is set by the hardware and $\zeta$ is set by the current,
+which neither the MacPherson strut nor the air suspension can achieve.
+
+\subsection*{Linearization}
+
+Writing $x = x_c$ and $y = \dot{x}_c$ with $R(t) = 0$:
+
+\begin{equation}
+    \begin{cases}
+        \dot{x} = y \\[6pt]
+        \dot{y} = -\omega_0^2\,x - 2\zeta(I)\omega_0\,y
+    \end{cases}
+\end{equation}
+
+The $x$-nullcline is $y = 0$. Setting $\dot{y} = 0$ with $y = 0$ requires
+$\omega_0^2 x = 0$, so the nullclines intersect only at the origin, giving the
+unique equilibrium $(x_0, y_0) = (0, 0)$ for any value of $I$. The Jacobian is:
+
+\begin{equation}
+    J = \begin{bmatrix} 0 & 1 \\[4pt] -\omega_0^2 & -2\zeta(I)\omega_0 \end{bmatrix}
+\end{equation}
+
+with eigenvalues $\lambda = -\zeta(I)\omega_0 \pm \omega_0\sqrt{\zeta(I)^2 - 1}$,
+and the same three classification regimes as before: spiral sink for $\zeta < 1$,
+degenerate node at $\zeta = 1$, and stable node for $\zeta > 1$. Since $\zeta(I)$
+grows without bound, all three regimes are reachable by choosing the appropriate
+current. This is not the case for the MacPherson strut, where $\zeta$ is fixed,
+nor for the air suspension, where raising $P_0$ increases $\omega_0$ and lowers
+$\zeta$ simultaneously, making it impossible to reach critical damping without also
+shifting the resonance frequency.
+
+\section{Implications and Parameter Analysis}
+
+The spring stiffness $k$ and mounting angle $\varphi$ influence the system in
+exactly the same way as in the MacPherson strut: $k$ sets $\omega_0$ and the
+resonance peak location, and increasing $\varphi$ softens both $k_\text{eff}$ and
+$c_\text{eff}$ through the $\cos^2\!\varphi$ factor. What is unique to this system
+is that $\zeta$ can be targeted to optimise any single performance metric by setting
+the appropriate current law in the ECU.
+
+Additionally, a important physical limitation present in the MR damper is the fact that it potential failure point is fundamentally different from that of the other two systems. In the coil spring and air bellow suspensions, failure occurs at a physical limit: the spring bottoms out or the bellow collapses when pressure is lost. The MR damper does not have a comparable geometric failure point (within the assumptions of our models). Instead, its performance gradually degrades due to heat generated during sustained high-current operation. Over time, elevated temperatures can break down the carrier oil and cause the suspended particles to settle, reducing the effective range of \(c(I)\). As a result, the difference between \(c_0\) and \(c(I_{\max})\) becomes smaller, lowering the damper’s adjustable response. Even so, the system continues to function rather than failing abruptly. In most cases, performance can be restored by replacing the fluid, making the degradation largely recoverable rather than catastrophic as noted by \cite{shinde2025magnetic}.
+
+\subsection*{Objective 1: Minimise Transient Decay Time}
+
+From~\eqref{eq:decay_time}, the settling time
+\[
+S = \frac{\ln 20}{\zeta\omega_0}
+\]
+decreases as the damping ratio $\zeta$ approaches one, and increases again once
+$\zeta > 1$. The minimum settling time therefore occurs at critical damping,
+$\zeta = 1$. Substituting $\zeta(I_{\text{settle}})=1$ into~\eqref{eq:mr_zeta}
+gives
+
+\begin{equation}
+    (c_0 + \beta I_{\text{settle}}^2)\cos^2\!\varphi
+    = 2m_c\omega_0
+    = c_{\text{crit}}\cos^2\!\varphi
+\end{equation}
+
+Solving for the required current yields
+
+\begin{equation}
+    \boxed{
+    I_{\text{settle}}
+    =
+    \sqrt{\frac{c_{\text{crit}} - c_0}{\beta}}
+    },
+    \qquad
+    c_{\text{crit}}
+    =
+    \frac{2m_c\omega_0}{\cos^2\!\varphi}
+    \label{eq:I_settle}
+\end{equation}
+
+This produces a fixed open-loop control current that does not require sensor
+feedback. Holding the damper at $I = I_{\text{settle}}$ keeps the system near
+critical damping, suppressing oscillations and minimising the time needed for
+the suspension to return to equilibrium after a disturbance.
+
+\subsection*{Objective 2: Minimise Normal Force}
+
+The variation in normal force is given by:
+\[
+\Delta N = m_c\ddot{x}_c.
+\]
+Near resonance, the transmissibility of the system reaches a peak of roughly
+$1/(2\zeta)$ when $\zeta$ is small. Increasing the damping ratio during periods
+of large acceleration therefore reduces the resulting force transmitted to the
+vehicle body.
+
+To achieve this, we define a target damping ratio proportional to the measured
+body acceleration and invert~\eqref{eq:mr_zeta} to obtain the corresponding
+control current:
+
+\begin{equation}
+    c_0 + \beta I^2
+    =
+    \frac{2m_c^2 K_N |\ddot{x}_c|}{\cos^2\!\varphi}
+    \qquad\implies\qquad
+    I(t)
+    =
+    \sqrt{
+    \frac{
+    \max\!\left(
+    0,\;
+    \dfrac{2m_c^2 K_N |\ddot{x}_c(t)|}{\cos^2\!\varphi}
+    - c_0
+    \right)
+    }{\beta}
+    }
+    \label{eq:I_force}
+\end{equation}
+
+where $K_N>0$ is a tunable comfort gain. The $\max(0,\cdot)$ condition ensures
+that the current never becomes negative, so the damping cannot drop below the
+passive baseline value. Under smooth driving conditions the acceleration remains
+small and the current stays close to zero, preserving ride comfort. As the body
+acceleration increases, the current rises automatically, increasing damping and
+reducing the developing force peak.
+
+\subsection*{Objective 3: Minimise Jerk}
+
+Large jerk occurs when the vehicle body is both moving away from equilibrium and
+accelerating in the same direction, meaning $\dot{x}_c$ and $\ddot{x}_c$ have
+the same sign. Applying high damping during this phase slows the motion rapidly
+and limits the rate of change of force. When the signs differ, the body is
+already decelerating naturally, so reducing the damping avoids introducing an
+additional jerk response.
+
+\vspace{1em}
+
+This leads to the switching law:
+
+\begin{equation}
+    I(t)=
+    \begin{cases}
+        I_{\max},
+        & \dot{x}_c(t)\,\ddot{x}_c(t) > 0 \\[4pt]
+        I_{\min},
+        & \dot{x}_c(t)\,\ddot{x}_c(t) \leq 0
+    \end{cases}
+    \label{eq:I_jerk}
+\end{equation}
+
+The three control objectives and their associated current laws are summarised in
+Table~\ref{tab:mr_modes}. Importantly, each mode can be implemented entirely in
+software without changing the mechanical structure of the suspension. This is a
+key advantage of the MR damper over the other two systems. While the air
+suspension can modify $\omega_0$ by adjusting pressure, the response is limited
+by compressor speed and typically occurs over several seconds. By contrast, the
+MR damper can vary $\zeta$ within a fraction of an oscillation cycle, allowing
+the suspension to adapt its dynamic behaviour to different performance goals in
+real time.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Objective} & \textbf{Sensor} & \textbf{Current law} & \textbf{Mode} \\
+\midrule
+Minimise $S$
+& None
+& Fixed $I = I_{\text{settle}}$
+& Critical damping \\[4pt]
+
+Minimise $\Delta N$
+& $\ddot{x}_c$
+& $I \propto |\ddot{x}_c|^{1/2}$
+& Comfort \\[4pt]
+
+Minimise $J$
+& $\dot{x}_c,\;\ddot{x}_c$
+& Sky-hook switching
+& Sport \\
+\bottomrule
+\end{tabular}
+\caption{MR damper control modes, sensor requirements, and current laws.}
+\label{tab:mr_modes}
+\end{table}
+
+\newpage
+
+\begin{figure}[!h]
+    \centering
+    \includegraphics[width=1\linewidth]{images/fig_jerk.png}
+    \caption{Chassis jerk $J(t)$ for the step bump and pothole (left and centre), with sinusoidal frequency-response magnitudes $|\hat{J}(\omega_r)|$ at harmonic amplitude $A_r=0.02\,\mathrm{m}$ on a logarithmic $0.5$--$15\,\mathrm{Hz}$ axis (right). Air bellow operates at fixed nominal pressure; magnetorheological traces use \textbf{sport-mode} transients together with the intermediate damping snapshot $\zeta(I_{\max}/2)$ used when plotting the harmonic overlay.\vspace{-2em}}
+    \label{diagram:jerk}
+\end{figure}
+
+\begin{figure}[!h]
+    \centering
+    \includegraphics[width=1\linewidth]{images/fig_normal_force.png}
+    \caption{Chassis normal force $N(t)=m_c(\ddot{x}_c+g)$ for the step bump and pothole (left and centre), with harmonic spectra $|\hat{N}(\omega_r)|$ on the same logarithmic sweep (right). Air bellow operates at fixed nominal pressure; magnetorheological traces combine \textbf{comfort-mode} transients with the harmonic overlay evaluated at $\zeta(I_{\max}/2)$ to match the exported curves.\vspace{-2em}}
+    \label{diagram:normalforce}
+\end{figure}
+
+\begin{figure}[!h]
+    \centering
+    \includegraphics[width=1\linewidth]{images/fig_transient.png}
+    \caption{Sprung-mass displacement $x_c(t)$ with annotated decay times $S$ for the step bump and pothole (left and centre), alongside displacement transmissibility $|H(\omega_r)|$ for the sinusoidal sweep (right). Air bellow operates at fixed nominal pressure; the magnetorheological traces pair \textbf{settle-mode} transients ($\zeta=1$) with harmonic overlays plotted using the same critical damping snapshot reported in the legend.\vspace{-2em}}
+    \label{diagram:transient}
+\end{figure}
+
+\newpage
+
+
+\chapter{Comparative Analysis}
+
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+& \multicolumn{2}{c}{\textbf{Step Bump}}
+& \multicolumn{2}{c}{\textbf{Sinusoidal}}
+& \multicolumn{2}{c}{\textbf{Pothole}} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+\textbf{System}
+& Peak $J$ & Peak $N$
+& Peak $J$ & Peak $N$
+& Peak $J$ & Peak $N$ \\
+\midrule
+MacPherson
+& 18 & 3802
+& 1028 & 6216
+& 616 & 4048 \\
+
+Air Suspension
+& 62 & 4939
+& 1062 & 6324
+& 666 & 4804 \\
+
+Magnetic (Comfort)
+& 1088 & 3802
+& 1886 & 8947
+& 3637 & 5964 \\
+
+Magnetic (Sport)
+& 620 & 3802
+& 1886 & 8947
+& 7679 & 8507 \\
+
+Magnetic (Settle)
+& 43 & 3802
+& 2674 & 11455
+& 1632 & 4188 \\
+\bottomrule
+\end{tabular}
+\caption{Peak chassis jerk $J$ [m/s$^3$] and peak tyre normal force $N$ [N] under each road condition.}
+\label{tab:peak_results}
+\end{table}
+
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+& \multicolumn{2}{c}{\textbf{Step Bump}}
+& \multicolumn{2}{c}{\textbf{Sinusoidal}}
+& \multicolumn{2}{c}{\textbf{Pothole}} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+\textbf{System}
+& RMS $J$ & Avg $N$
+& RMS $J$ & Avg $N$
+& RMS $J$ & Avg $N$ \\
+\midrule
+MacPherson
+& 2.85 & 2943.11
+& 727.07 & 2943.00
+& 15.63 & 2943.00 \\
+
+Air Suspension
+& 8.96 & 2943.25
+& 751.08 & 2943.00
+& 19.84 & 2943.00 \\
+
+Magnetic (Comfort)
+& 32.02 & 2942.99
+& 1333.77 & 2943.00
+& 94.81 & 2943.06 \\
+
+Magnetic (Sport)
+& 11.09 & 2942.57
+& 1333.77 & 2943.00
+& 188.38 & 2941.97 \\
+
+Magnetic (Settle)
+& 3.15 & 2943.11
+& 1891.00 & 2943.00
+& 39.89 & 2943.00 \\
+\bottomrule
+\end{tabular}
+\caption{RMS chassis jerk $J$ [m/s$^3$] and average tyre normal force $N$ [N] under each road condition.}
+\label{tab:rms_results}
+\end{table}
+
+\section{Revised Comparative Analysis}
+
+\subsection{Findings \& Interpretation}
+
+The results reveal that no suspension configuration performs optimally under every road condition. Instead, each system reflects a different balance between comfort, responsiveness, and transient stability. The comparative behaviour becomes much clearer when the peak values and RMS values are interpreted together. The tables therefore pair two kinds of information: the step-bump and pothole columns come straight from the time-domain simulations, whilst the sinusoidal columns summarise what happens when one tones through the same $0.5$--$15\,\mathrm{Hz}$ band displayed beside each figure. Because jerk is the third derivative of displacement, those harmonic peaks naturally emphasise rapid ripples in the road profile (even when the body itself does not move very far), whereas the transient columns describe how each suspension copes with a single isolated event.
+
+\subsection{Step-Bump Response}
+
+The step-bump input isolates transient recovery behaviour following a sudden vertical displacement.
+
+\vspace{1em}
+
+The MacPherson suspension produced the lowest peak and RMS jerk values of all passive configurations. The response decayed smoothly with minimal oscillation, showing that the fixed spring-damper pairing provides a well-balanced compromise between stiffness and damping. Although the system is not exceptionally soft or exceptionally responsive, it consistently avoids large transient amplification.
+
+\vspace{1em}
+
+The air suspension reacted more sharply to the same input. Its higher effective stiffness reduced body displacement but increased the initial acceleration experienced by the chassis, leading to noticeably larger jerk values. The system returned to equilibrium relatively quickly, but the response felt more abrupt because the increased stiffness transmitted more of the road disturbance directly into the vehicle body.
+
+\vspace{1em}
+
+The magnetic suspension demonstrated the strongest dependence on damping configuration. In comfort mode, the system generated extremely large peak jerk despite moderate overall displacement. The suspension reacted aggressively to the bump but lacked sufficient damping to dissipate the resulting energy smoothly, producing a harsh transient response with substantial oscillatory behaviour. While sport mode reduced some of the extreme transient amplification, it still maintained elevated jerk levels due to the large restoring forces generated by the magnetic system. Lastly, the settle configuration behaved differently. With the damping ratio tuned close to critical damping, the system suppressed oscillations more effectively and achieved a response comparable to the passive systems while maintaining fast settling behaviour. This highlights one of the major advantages of magnetic damping: the ability to dynamically tune system behaviour depending on the desired operating condition.
+
+\vspace{1em}
+
+Overall, the step-bump simulations show that increasing stiffness alone does not improve ride quality. Without sufficient damping, larger restoring forces simply produce sharper acceleration changes and more severe transient behaviour.
+
+
+
+\subsection{Pothole Response}
+
+The pothole input produced the most demanding transient conditions because the suspension experienced both rapid compression and rapid decompression over a short time interval.
+
+\vspace{1em}
+
+The MacPherson and air suspension systems both handled this scenario relatively consistently. While each experienced noticeable peak jerk during initial impact, the oscillations decayed quickly afterwards, resulting in comparatively moderate RMS jerk values. This indicates that both systems dissipated energy effectively once the initial disturbance had passed.
+
+\vspace{1em}
+
+The air suspension again transmitted slightly larger accelerations due to its higher effective stiffness, but the overall behaviour remained controlled.
+
+\vspace{1em}
+
+The magnetic suspension showed a much stronger sensitivity to damping selection. In sport mode especially, the system produced extremely large RMS jerk values, indicating prolonged high-frequency oscillations after the pothole event. Rather than dissipating the energy introduced during compression, the suspension repeatedly exchanged energy between the chassis and wheel assembly.
+
+\vspace{1em}
+
+Physically, this behaviour arises because the electromagnetic restoring force responds almost instantaneously to displacement. When insufficiently damped, the large restoring force generated during compression excites sustained oscillatory motion instead of suppressing it.
+
+\vspace{1em}
+
+The settle mode again demonstrated the best balance within the magnetic configurations. Oscillations decayed much faster and the overall response became significantly more stable, although transient forcing remained somewhat stronger than the passive systems due to higher effective stiffness.
+
+\vspace{1em}
+
+These results suggest that magnetic systems can outperform passive systems only when the damping control law is carefully tuned. Otherwise, additional force authority can worsen ride comfort rather than improve it.
+
+\subsection{Sinusoidal Terrain Response}
+
+The sinusoidal terrain columns describe how each suspension behaves when the road undulates rhythmically across the same frequency range shown in the third subplot of every figure. Holding the harmonic amplitude~$A_r$ fixed and sweeping upward through $0.5$--$15\,\mathrm{Hz}$ exposes how aggressively jerk grows whenever the oscillation becomes sharp compared with the motion of the sprung mass; wheel-hop-like contributions therefore stand out even when the chassis displacement looks tame.
+
+\vspace{1em}
+
+Read this way, the MacPherson strut still records the gentlest peak and RMS jerk among the configurations listed in Tables~\ref{tab:peak_results}--\ref{tab:rms_results}. Its coil spring and damper remain well matched, so the sinusoidal summary never balloons as quickly as it does for the air spring once comparable tones pass through the quarter-car model.
+
+\vspace{1em}
+
+The air suspension pins the body down more firmly yet pays for it with sharper jerk and larger spikes in normal force whenever those tones fall inside the swept band. This echoes what we already saw on the transient plots: trading stiffness for control tends to route more of the road motion straight into the chassis.
+
+\vspace{1em}
+
+For the magnetorheological plots we reuse the same damping snapshots adopted when exporting the comfort and sport overlays ($\zeta(I_{\max}/2)$) together with the settle overlay ($\zeta=1$). Those harmonic traces therefore describe how each controller philosophy colours steady sinusoidal travel rather than reproducing the switching behaviour instant by instant. Even so, they make clear that semi-active hardware can register far larger jerk swings than either passive layout whenever comparable sinusoids are injected, partly because the magnet models retain stiff recovering springs while current targets alternate between aggressive and relaxed damping strategies that were tuned with kerbs and potholes in mind. Settling close to critical damping still cleans up the ringing after an impulse, yet it does not automatically soften the worst harmonic jerk recorded in the table; the settle configuration therefore looks comparatively rough under the sinusoidal summary even though it remains the magnetic mode that calms the transient traces fastest.
+
+\vspace{1em}
+
+Reduced displacement does not necessarily imply improved comfort; a suspension can appear stable while still transmitting harsh accelerations.
+
+\vspace{1em}
+
+Overall, the harmonic sweep reinforces the central lesson that ride quality hinges not only on how far the body moves, but on how violently acceleration fluctuates across the frequencies real pavements excite.
+
+
+\subsection{Conclusions}
+
+Taken together, the results reveal a clear progression in suspension behaviour from passive simplicity toward active controllability.
+
+\vspace{1em}
+
+The MacPherson suspension consistently produced the most balanced response across all scenarios. While it did not minimise every metric, it avoided severe transient amplification and remained composed whether the disturbance arrived as a sudden step or as the sinusoidal sweep plotted alongside each figure. Its main advantage is predictability and robustness. The fixed relationship between stiffness and damping limits adaptability, but also prevents unstable or excessively oscillatory regimes.
+\vspace{1em}
+
+
+The air suspension introduced greater tunability through pressure-dependent stiffness. This improved body control and reduced large-scale displacement, particularly under slower terrain variations. However, increased stiffness also increased transmitted acceleration and sensitivity to oscillatory excitation, trading comfort for responsiveness.
+\vspace{1em}
+
+The magnetic suspension offered the greatest theoretical performance potential because stiffness and damping could be controlled independently. When properly tuned near critical damping, the system combined fast settling with strong body control and shed oscillations quickly after isolated impacts, illustrating why semi-active dampers remain attractive even though their harmonic traces can still look severe whenever high-frequency content dominates the sweep.
+\vspace{1em}
+
+However, the simulations also revealed a key limitation: high force capability alone does not guarantee improved ride quality. Poor damping selection produced extreme peak jerk and prolonged rattling after potholes, and the sinusoidal columns remind us that stiff recovering springs plus aggressive current targeting can still leave occupants feeling sharp acceleration bursts at higher tones.
+
+\vspace{1em}
+
+The broader conclusion is that ride quality is governed not by stiffness alone, but by the balance between stiffness, damping, and dynamic control. Increasing stiffness can improve handling and reduce displacement, but without sufficient damping it amplifies jerk and vibrational harshness.
+
+\vspace{1em}
+
+Consequently, the most effective suspension systems are not necessarily the stiffest, but those capable of adapting damping behaviour to changing driving conditions. Passive systems achieve this through fixed parameter tuning, while active magnetic systems achieve it through real-time control.
+
+\vspace{1em}
+
+This explains the direction of modern suspension development: passive systems remain attractive due to simplicity and robustness, while active and semi-active systems are increasingly adopted in high-performance and luxury vehicles because they allow dynamic tuning of the suspension response. The mathematical analysis in this paper shows that performance depends not simply on generating larger forces, but on controlling how those forces evolve over time.
+
+\chapter*{\vspace{-3em}Algorithms \& Implementations}
+\addcontentsline{toc}{chapter}{Algorithms \& Implementations}
+
+All simulations described in the comparative figures were produced with the reference script \texttt{main.py}, which implements the reduced quarter-car model of~\eqref{eq:sdof}. Road profiles follow Section~\ref{sec:road_conditions}; passive MacPherson and fixed-pressure air suspensions share one integration pathway, whilst the magnetorheological damper uses a specialised explicit stepper because the damping ratio depends on the control current.
+
+\section{Passive linear suspension (MacPherson and fixed-pressure air)}
+
+To advance the chassis state numerically we follow this sequence:
+
+\begin{enumerate}
+    \item Fix physical constants $(m_c,\omega_0,\zeta)$ for the chosen suspension (coil spring stiffness or linearised bellow stiffness after geometric scaling by $\cos^2\!\varphi$).
+
+    \item Instantiate the road input $(R(t),\dot R(t))$ either as a step bump $R(t)=H_b\,u(t)$ or as the half-sine pothole pulse supported on $[0,T_p]$.
+
+    \item Write the equivalent first-order initial-value problem in $\mathbf{Y}(t)=[x_c(t),\,v(t)]^{\mathsf T}$ with $v=\dot x_c$:
+    \begin{equation}
+        \frac{\mathrm d}{\mathrm dt}
+        \begin{bmatrix} x_c \\ v \end{bmatrix}
+        =
+        \begin{bmatrix}
+            v \\[4pt]
+            -\omega_0^{2}\bigl(x_c-R(t)\bigr)
+            -2\zeta\omega_0\bigl(v-\dot R(t)\bigr)
+        \end{bmatrix},
+        \qquad \mathbf{Y}(0)=\mathbf{0}.
+    \end{equation}
+
+    \item Integrate from $t=0$ to the requested horizon using SciPy's \texttt{solve\_ivp} with method \texttt{RK45} (embedded Runge--Kutta), absolute tolerance $10^{-8}$, relative tolerance $10^{-6}$, and dense output sampled every $\Delta t = 2\times10^{-3}\,\mathrm{s}$.
+
+    \item Recover $\ddot x_c(t)$ by evaluating the acceleration row of the same vector field along the accepted trajectory, then form $N(t)=m_c(\ddot x_c+g)$ and approximate jerk by centred differences of $\ddot x_c$ with respect to the stored time samples.
+\end{enumerate}
+
+\textbf{Lemma:} Step~(4) relies on the fifth-order Dormand--Prince pair implemented as \texttt{RK45} in SciPy~\parencite{virtanen2020scipy}, i.e.\ the classical embedded formulas of Hairer, N{\o}rsett and Wanner~\parencite{hairer1993solvingode1}; the controller expands or contracts the internal step automatically so that a local error estimate stays near the requested tolerances~\parencite{mathews2004numerical}.
+
+\begin{algorithm}[h]
+\caption{Dormand--Prince RK4(5) Step (as used inside \texttt{solve\_ivp}'s \texttt{RK45})}
+\begin{enumerate}
+    \item Given $\mathbf{y}'=\mathbf{f}(t,\mathbf{y})$, provisional step size $h$, and $(t_n,\mathbf{y}_n)$.
+
+    \item Compute six stage increments using the Dormand--Prince tableau:
+    \[
+        \mathbf{k}_i = \mathbf{f}\!\left(t_n + c_i h,\; \mathbf{y}_n + h \sum_{j<i} a_{ij}\mathbf{k}_j \right),
+        \quad i=1,\dots,6.
+    \]
+
+    \item Form the fourth- and fifth-order updates from the same stages:
+    \[
+        \mathbf{y}_{n+1}^{(r)} = \mathbf{y}_n + h \sum_{i=1}^6 b_i^{(r)}\mathbf{k}_i,
+        \quad r \in \{4,5\}.
+    \]
+
+    \item Error estimate:
+    \[
+        e = \left\| \mathbf{y}_{n+1}^{(5)} - \mathbf{y}_{n+1}^{(4)} \right\|.
+    \]
+
+    \item Step-size control:
+    \[
+        h_{\text{new}} = \alpha\, h \left(\frac{\varepsilon}{e}\right)^{1/5},
+    \]
+    where $\varepsilon$ encodes the error tolerances requested from \texttt{solve\_ivp} (absolute and relative bounds merged component-wise before scaling).
+
+    \item Accept the step if $e<\varepsilon$ after scaling; otherwise reject and repeat with $h\leftarrow h_{\text{new}}$.
+\end{enumerate}
+\end{algorithm}
+
+\section{Semi-active MR suspension}
+
+\begin{enumerate}
+    \item Discretise time uniformly with the same $\Delta t = 2\times10^{-3}\,\mathrm{s}$ used for plotting the passive systems.
+
+    \item At grid index $k$, evaluate the road samples $(R_k,\dot R_k)$.
+
+    \item Predict the acceleration implied by the previous accepted current $I_k$,
+    \[
+        \ddot x_c^{\,\text{pred}}
+        = -\omega_0^{2}(x_{c,k}-R_k)
+        -2\zeta(I_k)\omega_0(v_k-\dot R_k),
+        \qquad
+        \zeta(I)=\frac{(c_0+\beta I^2)\cos^2\!\varphi}{2m_c\omega_0},
+    \]
+    then update the coil current according to the selected objective (critical damping, comfort law~\eqref{eq:I_force}, or jerk switching~\eqref{eq:I_jerk}). Clamp comfort-mode current to $[0,I_{\max}]$.
+
+    \item Freeze $\zeta(I_{k+1})$ for the remainder of the sub-interval and apply one classical fourth-order Runge--Kutta increment (four evaluations of the same two-dimensional vector field) to advance $(x_{c,k},v_k)\mapsto(x_{c,k+1},v_{k+1})$.
+
+    \item Store the acceleration from the first RK stage as $\ddot x_{c,k}$ for downstream plotting; extend the final sample by continuity at the end of the horizon.
+\end{enumerate}
+
+\textbf{Lemma:} Unlike the passive branch, the MR simulation does not call SciPy's adaptive integrator. Instead it couples an algebraic current update with an explicit RK4 step so that the semi-active law remains inexpensive and deterministic on the fixed reporting grid. Holding $\zeta$ fixed after the current update matches the reference implementation used for the figures.
+
+\section{Harmonic sweep figures and CSV export}
+
+\begin{enumerate}
+    \item Construct $500$ equally spaced driving frequencies $f\in[0.5,\,15]\,\mathrm{Hz}$ (converted to $\omega_r=2\pi f$).
+
+    \item Evaluate the closed-form transmissibility magnitude $|H(\omega_r)|$ encoded by~\texttt{frf}, i.e.\ the ratio appearing in the acceleration-frequency response of the SDOF base-excitation model with damping ratio $\zeta$.
+
+    \item For normal-force and jerk spectra multiply $|H|$ by $m_c A_r$ and the appropriate power of $\omega_r$ (two for peak chassis acceleration weighting in $|\hat N|$, three for jerk).
+
+    \item For side-by-side comparison with the MR curves in those plots, fix $\zeta=\zeta(I_{\max}/2)$ \textit{(comfort / sport panels)}; the displacement transmissibility pane instead uses $\zeta=1$ when annotating the settle objective.
+
+    \item Optionally regenerate comma-separated tables by running the exporter script: it replays the same road suites and evaluates the frequency formulas column-wise into files under \texttt{exports/}.
+\end{enumerate}
+
+\textbf{Lemma:} No additional time marching is required for the harmonic panels: once $|H(\omega_r)|$ is available algebraically, every coloured curve in the third subplot follows entirely from post-processing, which keeps the sweep repeatable and inexpensive compared with brute-force sinusoidal simulation across hundreds of tones.
+
+\newpage
+\phantomsection
+\chapter*{References}
+\addcontentsline{toc}{chapter}{References}
+\printbibliography[heading=none]
+
+\end{document}

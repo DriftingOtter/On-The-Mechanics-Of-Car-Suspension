@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.Python
+.venv/
+venv/
+*.egg-info/
+dist/
+build/
+
+# LaTeX / Biblatex / latexmk
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.run.xml
+*.synctex.gz
+*.toc
+*.xdv
+*-SAVE-ERROR/
+
+# Paper PDF from latexmk (regenerate with `latexmk -pdf main.tex`)
+src/springsandsuspension/main.pdf
+
+# OS / IDE
+.DS_Store
+.idea/

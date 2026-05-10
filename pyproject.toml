@@ -1,0 +1,24 @@
+[project]
+name = "springsandsuspension"
+version = "0.1.0"
+description = ""
+authors = [
+    {name = "Daksh Kaul",email = "dakshkaul7790@gmail.com"}
+]
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "numpy (>=2.4.4,<3.0.0)",
+    "matplotlib (>=3.10.9,<4.0.0)",
+    "pandas (>=3.0.2,<4.0.0)",
+    "numba (>=0.65.1,<0.66.0)",
+    "scipy (>=1.17.1,<2.0.0)",
+    "scipy-stubs (>=1.17.1,<1.18.0)"
+]
+
+[tool.poetry]
+packages = [{include = "springsandsuspension", from = "src"}]
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
