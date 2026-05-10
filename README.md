@@ -6,9 +6,9 @@ Course context: Rutgers Math 252 (Differential Equations). Author: Daksh Kaul (`
 
 ![Jerk Diagram](./src/springsandsuspension/images/fig_jerk.png)
 
-[Normal Force Diagram](./src/springsandsuspension/images/fig_normal_force.png)
+![Normal Force Diagram](./src/springsandsuspension/images/fig_normal_force.png)
 
-[Transient Decay Time Diagram](./src/springsandsuspension/images/fig_transient.png)
+![Transient Decay Time Diagram](./src/springsandsuspension/images/fig_transient.png)
 
 
 ---
