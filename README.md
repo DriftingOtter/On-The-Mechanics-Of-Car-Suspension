@@ -4,6 +4,13 @@
 
 Course context: Rutgers Math 252 (Differential Equations). Author: Daksh Kaul (`pyproject.toml`).
 
+![Jerk Diagram](./src/springsandsuspension/images/fig_jerk.png)
+
+[Normal Force Diagram](./src/springsandsuspension/images/fig_normal_force.png)
+
+[Transient Decay Time Diagram](./src/springsandsuspension/images/fig_transient.png)
+
+
 ---
 
 ## What this repository contains
